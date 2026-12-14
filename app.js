@@ -1042,7 +1042,7 @@ const STEPS=[
 {id:'q1',p:'q',name:'Groq · Llama 3.3 70B',model:'llama-3.3-70b-versatile',cap:()=>['3','6','y'].includes(rng)?30:50,mt:2000},
 {id:'q2',p:'q',name:'Groq · Llama 3.1 8B',model:'llama-3.1-8b-instant',cap:()=>20,mt:1500}];
 const keyOf=p=>p==='g'?gk():gq(),SN={g:'Gemini',q:'Groq'};
-let cool={},bad={};
+let cool={},bad={},gm=null;
 const SP='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2zm7 12l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14zM5 15l.7 2 2 .7-2 .7L5 20.5l-.7-2-2-.7 2-.7L5 15z"/></svg>';
 let hist=[],view=[],busy=false,rng='m';
 const RG=[['d','Daily','দৈনিক'],['w','Weekly','সাপ্তাহিক'],['m','Monthly','মাসিক'],['3','3 months','৩ মাস'],['6','6 months','৬ মাস'],['y','Yearly','বার্ষিক']];
@@ -1139,10 +1139,10 @@ if(!a&&!q)return toast(L('Add at least one API key','অন্তত একট�
 if(a&&!/^\S{20,}$/.test(a))return toast(L('The Gemini key looks invalid','Gemini Key সঠিক মনে হচ্ছে না'));
 if(q&&!/^gsk_\S{16,}$/.test(q))return toast(L('Groq keys start with gsk_','Groq Key সাধারণত gsk_ দিয়ে শুরু হয়'));
 const rm=Q('#aikm').checked;try{[KG,KQ].forEach(x=>{sessionStorage.removeItem(x);localStorage.removeItem(x)});const st=rm?localStorage:sessionStorage;if(a)st.setItem(KG,a);if(q)st.setItem(KQ,q);localStorage.setItem(KP,pf)}catch(e){return toast('✗')}
-cool={};bad={};paint();toast(L('API key saved','API Key সেভ হয়েছে'));drawChat()};
+cool={};bad={};gm=null;paint();toast(L('API key saved','API Key সেভ হয়েছে'));drawChat()};
 Q('#aikx').onclick=close;Q('#aiks').onclick=save;i.onkeydown=j.onkeydown=e=>{if(e.key==='Enter')save()};
 Q('#aikc').onclick=()=>has()&&view.length?drawChat():close();
-const r=Q('#aikr');if(r)r.onclick=()=>{window.aiWipe();cool={};bad={};hist=[];view=[];paint();close();toast(L('API keys removed','API Key মুছে গেছে'))};
+const r=Q('#aikr');if(r)r.onclick=()=>{window.aiWipe();cool={};bad={};gm=null;hist=[];view=[];paint();close();toast(L('API keys removed','API Key মুছে গেছে'))};
 setTimeout(()=>{try{(i.value?j:i).focus()}catch(e){}},60)}
 
 const bub=m=>`<div class="ai-1 ${m.r}${m.err?' er':''}"><div class="ai-b">${m.r==='u'?esc(m.t):md(m.t)}${m.via?`<div class="ai-via">${esc(m.via)}</div>`:''}</div></div>`;
@@ -1201,19 +1201,26 @@ ${ctx(cap)}`;
 const GURL=()=>`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(gk())}`,QURL='https://api.groq.com/openai/v1/chat/completions';
 /* what kind of failure is this? */
 function cls(s,m){m=String(m||'');const x=/Limit (\d+)[\s\S]*Requested (\d+)/.exec(m);
+if(/does not exist or you do not have access|model_not_found|decommissioned|has been deprecated/i.test(m))return'nomodel';
 if(s===401||s===403||/api key|API_KEY|invalid.*key|unauthori|permission|authenticat/i.test(m))return'auth';
 if(s===413||/too large|reduce your message|context.?length|maximum context/i.test(m)||(x&&+x[2]>+x[1]))return'big';
 if(s===429||/quota|rate.?limit|RESOURCE_EXHAUSTED|too many/i.test(m))return'lim';
 if(s>=500||/overload|unavailable|internal|try again later/i.test(m))return'busy';return'oth'}
 function waitMs(m,ra,daily){let sec=+ra||0;if(!sec){const x=/(?:in|after)\s+(?:(\d+)m)?\s*(\d+(?:\.\d+)?)s/i.exec(m||'');if(x)sec=(+x[1]||0)*60+ +x[2]}
 if(!sec)sec=daily?1800:60;return Math.min(21600,Math.max(10,sec))*1e3}
+/* ask Groq which models THIS key can really use, then pick the best two (accounts differ and models get retired) */
+const NOCHAT=/whisper|tts|orpheus|guard|safeguard|embed|playai/i,BIG=['llama-3.3-70b-versatile','openai/gpt-oss-120b','meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct','openai/gpt-oss-20b','llama-3.1-8b-instant'],SMALL=['llama-3.1-8b-instant','openai/gpt-oss-20b','llama-3.3-70b-versatile','openai/gpt-oss-120b'];
+async function loadGM(){if(gm||gq().length<=10)return;try{const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+gq()}}),d=await r.json();
+if(r.ok&&Array.isArray(d.data))gm=d.data.filter(x=>x.active!==false).map(x=>x.id);else if(r.status===401||r.status===403)bad.q=1}catch(e){}}
+function pickGM(){if(!gm)return;const ok=gm.filter(x=>!NOCHAT.test(x)),a=BIG.find(x=>ok.includes(x))||ok[0],b=SMALL.find(x=>ok.includes(x)&&x!==a)||ok.find(x=>x!==a),nm=m=>'Groq · '+String(m).replace(/^.*\//,'');
+STEPS[1].model=a;STEPS[1].off=!a;if(a)STEPS[1].name=nm(a);STEPS[2].model=b;STEPS[2].off=!b;if(b)STEPS[2].name=nm(b)}
 /* which steps to try, best first; steps still cooling down go last */
-function plan(){let l=STEPS.filter(x=>keyOf(x.p).length>10&&!bad[x.p]);if(rd(KP)==='fast')l=l.filter(x=>x.p==='q').concat(l.filter(x=>x.p==='g'));
+function plan(){let l=STEPS.filter(x=>keyOf(x.p).length>10&&!bad[x.p]&&!x.off);if(rd(KP)==='fast')l=l.filter(x=>x.p==='q').concat(l.filter(x=>x.p==='g'));
 const n=Date.now(),r=l.filter(x=>!(cool[x.id]>n)),c=l.filter(x=>cool[x.id]>n).sort((x,y)=>cool[x.id]-cool[y.id]);return r.concat(c)}
 async function run(st,text,n){let cap=st.cap(),mt=st.mt;
 for(let t=0;t<2;t++){const sys=sysP(cap);let res;
 try{if(st.p==='g'){res=await fetchR(GURL(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[...hist.slice(-16),{role:'user',parts:[{text}]}],systemInstruction:{parts:[{text:sys}]},generationConfig:{temperature:.65,topP:.95,maxOutputTokens:mt}})},n)}
-else{res=await fetchR(QURL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+gq()},body:JSON.stringify({model:st.model,messages:[{role:'system',content:sys},...hist.slice(-6).map(h=>({role:h.role==='model'?'assistant':'user',content:h.parts[0].text})),{role:'user',content:text}],temperature:.65,top_p:.95,max_tokens:mt})},n)}}
+else{res=await fetchR(QURL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+gq()},body:JSON.stringify({...(/gpt-oss/.test(st.model)?{reasoning_effort:'low'}:{}),model:st.model,messages:[{role:'system',content:sys},...hist.slice(-6).map(h=>({role:h.role==='model'?'assistant':'user',content:h.parts[0].text})),{role:'user',content:text}],temperature:.65,top_p:.95,max_tokens:/gpt-oss/.test(st.model)?Math.max(mt,3000):mt})},n)}}
 catch(e){throw{k:'net',m:String(e&&e.message||'Network error')}}
 let d={};try{d=await res.json()}catch(e){}
 const em=d&&d.error?(d.error.message||JSON.stringify(d.error)):'';
@@ -1228,7 +1235,7 @@ const k=cls(res.status,em);
 if(k==='big'&&st.p==='q'&&t===0){cap=Math.max(8,Math.floor(cap/3));mt=Math.min(mt,1200);continue}
 const daily=/per day|daily|RPD|TPD/i.test(em);
 throw{k,m:em||('HTTP '+res.status),ms:waitMs(em,res.headers&&res.headers.get('retry-after'),daily)}}}
-const WHY={lim:['limit reached','সীমা শেষ'],busy:['busy','ব্যস্ত'],auth:['key rejected','Key গ্রহণযোগ্য নয়'],big:['too much data','ডেটা বেশি'],net:['unreachable','পৌঁছানো যায়নি'],oth:['error','সমস্যা']};
+const WHY={lim:['limit reached','সীমা শেষ'],busy:['busy','ব্যস্ত'],nomodel:['model not available','মডেল পাওয়া যায়নি'],auth:['key rejected','Key গ্রহণযোগ্য নয়'],big:['too much data','ডেটা বেশি'],net:['unreachable','পৌঁছানো যায়নি'],oth:['error','সমস্যা']};
 const scrub=m=>{m=String(m||'');[gk(),gq()].forEach(x=>{if(x)m=m.split(x).join('•••')});return m.replace(/\s+/g,' ').trim()};
 function viaTxt(st,fails){if(!fails.length)return gk().length>10&&gq().length>10?st.name:'';
 fails.forEach(f=>{try{console.warn('[AI] '+f.st.name+' failed ('+f.e.k+'): '+scrub(f.e.m))}catch(e){}});
@@ -1236,6 +1243,7 @@ const w=fails.map(f=>f.st.name.split(' ')[0]+' '+L(WHY[f.e.k][0],WHY[f.e.k][1])+
 return st.name+' · '+L('switched automatically','স্বয়ংক্রিয়ভাবে বদলেছে')+' ('+w+')'}
 function failMsg(fails){const ks=fails.map(f=>f.e.k),both=gk().length>10&&gq().length>10;
 const tip=both?'':'\n\n'+L('Tip: add a second free key (Gemini or Groq) with 🔑 above and the chat will switch automatically.','টিপ: উপরের 🔑 দিয়ে দ্বিতীয় একটি ফ্রি Key (Gemini বা Groq) দিন, তাহলে চ্যাট নিজে থেকে বদলে চলবে।');
+if(ks.every(k=>k==='nomodel'))return L('Your Groq key cannot use any chat model. Check the model permissions in your Groq Console, or use a Gemini key.','আপনার Groq Key দিয়ে কোনো চ্যাট মডেল ব্যবহার করা যাচ্ছে না। Groq Console-এ মডেলের অনুমতি দেখুন, বা Gemini Key ব্যবহার করুন।');
 if(ks.every(k=>k==='auth'))return L('Your API key was rejected. Tap 🔑 above to update it.','আপনার API Key গ্রহণ করা হয়নি। উপরের 🔑 চেপে নতুন Key দিন।');
 if(ks.includes('lim')){const t=Math.max(1,Math.ceil((Math.min(...fails.filter(f=>f.e.k==='lim').map(f=>cool[f.st.id]||Date.now()+6e4))-Date.now())/6e4));
 return(both?L('The free limits of both AI services are reached for now.','দুটো AI সেবারই ফ্রি সীমা এখনকার মতো শেষ।'):L('The free limit of your AI key is reached for now.','আপনার AI Key-র ফ্রি সীমা এখনকার মতো শেষ।'))+' '+L(`Try again in about ${t} min, or pick a shorter period (Monthly or less).`,`প্রায় ${t} মিনিট পরে আবার চেষ্টা করুন, বা ছোট সময়কাল (মাসিক বা তার কম) বেছে নিন।`)+tip}
@@ -1249,11 +1257,13 @@ if(!has())return drawKey();
 add('u',text);
 if(!navigator.onLine)return add('a','⚠️ '+L('You are offline. Connect to the internet and try again.','আপনি অফলাইনে আছেন। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।'),true);
 busy=true;const sd=Q('#aisd');if(sd)sd.disabled=true;typing(true);
-try{const order=plan(),fails=[];let ok=null;
+try{const fails=[];if(gq().length>10&&!gm&&!bad.q)await loadGM();pickGM();
+if(gm&&gq().length>10&&STEPS[1].off)fails.push({st:{name:'Groq',p:'q',id:'qx'},e:{k:'nomodel',m:'This Groq key has no chat model available'+(gm.length?' (models: '+gm.slice(0,6).join(', ')+')':'')}});
+const order=plan();let ok=null;
 for(let i=0;i<order.length;i++){const st=order[i];
 try{ok=await run(st,text,i===order.length-1?2:0);ok.st=st;break}
 catch(e){e=e&&e.k?e:{k:'net',m:String(e&&e.message||e)};fails.push({st,e});
-if(e.k==='auth')bad[st.p]=1;else if(e.k==='lim')cool[st.id]=Date.now()+e.ms;else if(e.k==='busy')cool[st.id]=Date.now()+30000}}
+if(e.k==='auth')bad[st.p]=1;else if(e.k==='lim')cool[st.id]=Date.now()+e.ms;else if(e.k==='busy')cool[st.id]=Date.now()+30000;else if(e.k==='nomodel'){cool[st.id]=Date.now()+6e5;gm=null}}}
 typing(false);
 if(ok){hist.push({role:'user',parts:[{text}]},{role:'model',parts:[{text:ok.reply}]});add('a',ok.reply,false,viaTxt(ok.st,fails))}
 else add('a','⚠️ '+(order.length?failMsg(fails):L('Your API key was rejected. Tap 🔑 above to update it.','আপনার API Key গ্রহণ করা হয়নি। উপরের 🔑 চেপে নতুন Key দিন।')),true)}
