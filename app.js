@@ -1229,7 +1229,11 @@ if(k==='big'&&st.p==='q'&&t===0){cap=Math.max(8,Math.floor(cap/3));mt=Math.min(m
 const daily=/per day|daily|RPD|TPD/i.test(em);
 throw{k,m:em||('HTTP '+res.status),ms:waitMs(em,res.headers&&res.headers.get('retry-after'),daily)}}}
 const WHY={lim:['limit reached','সীমা শেষ'],busy:['busy','ব্যস্ত'],auth:['key rejected','Key গ্রহণযোগ্য নয়'],big:['too much data','ডেটা বেশি'],net:['unreachable','পৌঁছানো যায়নি'],oth:['error','সমস্যা']};
-function viaTxt(st,fails){if(!fails.length)return gk().length>10&&gq().length>10?st.name:'';const w=[...new Set(fails.map(f=>SN[f.st.p]+' '+L(WHY[f.e.k][0],WHY[f.e.k][1])))].join(', ');return st.name+' · '+L('switched automatically','স্বয়ংক্রিয়ভাবে বদলেছে')+' ('+w+')'}
+const scrub=m=>{m=String(m||'');[gk(),gq()].forEach(x=>{if(x)m=m.split(x).join('•••')});return m.replace(/\s+/g,' ').trim()};
+function viaTxt(st,fails){if(!fails.length)return gk().length>10&&gq().length>10?st.name:'';
+fails.forEach(f=>{try{console.warn('[AI] '+f.st.name+' failed ('+f.e.k+'): '+scrub(f.e.m))}catch(e){}});
+const w=fails.map(f=>f.st.name.split(' ')[0]+' '+L(WHY[f.e.k][0],WHY[f.e.k][1])+(f.e.m?': '+scrub(f.e.m).slice(0,110):'')).join(' | ');
+return st.name+' · '+L('switched automatically','স্বয়ংক্রিয়ভাবে বদলেছে')+' ('+w+')'}
 function failMsg(fails){const ks=fails.map(f=>f.e.k),both=gk().length>10&&gq().length>10;
 const tip=both?'':'\n\n'+L('Tip: add a second free key (Gemini or Groq) with 🔑 above and the chat will switch automatically.','টিপ: উপরের 🔑 দিয়ে দ্বিতীয় একটি ফ্রি Key (Gemini বা Groq) দিন, তাহলে চ্যাট নিজে থেকে বদলে চলবে।');
 if(ks.every(k=>k==='auth'))return L('Your API key was rejected. Tap 🔑 above to update it.','আপনার API Key গ্রহণ করা হয়নি। উপরের 🔑 চেপে নতুন Key দিন।');
