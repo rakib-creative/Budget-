@@ -1802,3 +1802,9 @@ let q=[],tm=0;
 const run=()=>{tm=0;const l=q;q=[];l.forEach(n=>{try{if(n.isConnected)walk(n)}catch(e){}})};
 try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')q.push(m.target);else m.addedNodes.forEach(n=>q.push(n))}if(q.length&&!tm)tm=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true,characterData:true});walk(document.body)}catch(e){}
 })();
+/* ---- header logo: tap "Budget" for a small hop animation ---- */
+(()=>{const g=$('#lgo');if(!g)return;let busy=false;g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label','Budget');
+const go=()=>{if(busy)return;try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return}catch(e){}
+busy=true;g.innerHTML=[...'Budget'].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('');g.classList.add('go');
+setTimeout(()=>{g.classList.remove('go');g.textContent='Budget';busy=false},1150)};
+g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})();
