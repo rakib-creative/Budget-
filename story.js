@@ -4,7 +4,19 @@
    Open from code with: window.budgetStory() */
 (function () {
   'use strict';
-  var ROOT = null, tm = 0, idx = 0, tok = 0, raf = 0;
+  var ROOT = null, tm = 0, idx = 0, tok = 0, raf = 0, wl = null;
+
+  /* keep the phone screen awake while the story plays (Screen Wake Lock; silently skipped where unsupported) */
+  function wake() {
+    try {
+      if (!ROOT || wl || !navigator.wakeLock || document.hidden) return;
+      navigator.wakeLock.request('screen').then(function (l) {
+        if (!ROOT) { l.release(); return; }
+        wl = l; l.addEventListener('release', function () { if (wl === l) wl = null; });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function unwake() { try { if (wl) { var l = wl; wl = null; l.release(); } } catch (e) {} }
 
   var bn = function () { try { return typeof S !== 'undefined' && S.lang === 'bn'; } catch (e) { return false; } };
   var L = function (e, b) { return bn() ? b : e; };
@@ -178,13 +190,14 @@
   function close() {
     clearTimeout(tm); cancelAnimationFrame(raf); tok++;
     if (!ROOT) return;
+    unwake();
     var r = ROOT; ROOT = null; r.style.transition = 'opacity .25s'; r.style.opacity = 0; r.style.animation = 'none';
     setTimeout(function () { r.remove(); }, 260);
     document.removeEventListener('keydown', key); document.removeEventListener('visibilitychange', vis);
     document.documentElement.style.overflow = document.body.style.overflow = '';
   }
   function key(e) { if (!ROOT) return; if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(idx + 1); else if (e.key === 'ArrowLeft') go(idx - 1); }
-  function vis() { if (!ROOT) return; if (document.hidden) { clearTimeout(tm); } else go(idx); }
+  function vis() { if (!ROOT) return; if (document.hidden) { clearTimeout(tm); } else { wake(); go(idx); } }
 
   function open() {
     if (ROOT) return;
@@ -200,6 +213,7 @@
       go(x < w * 0.3 ? idx - 1 : idx + 1);
     });
     document.addEventListener('keydown', key); document.addEventListener('visibilitychange', vis);
+    wake();
     go(0);
   }
   window.budgetStory = open;
