@@ -1978,15 +1978,15 @@ try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')q.p
 (()=>{const g=$('#lgo');if(!g)return;let busy=false;g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label','Budget');
 /* letters are animated with the Web Animations API (inline), so no stylesheet (e.g. a desktop one) can switch it off, and a click anywhere on the logo's box counts even if something transparent sits over it */
 const go=()=>{if(busy)return;busy=true;g.innerHTML=[...'Budget'].map(c=>`<i style="display:inline-block;font-style:italic">${c}</i>`).join('');
-const kf=[{transform:'none',color:'inherit',offset:0},{transform:'translateY(-10px) rotate(-7deg) scale(1.15)',color:'#f59e0b',offset:.3},{transform:'translateY(2px) rotate(2deg)',offset:.65},{transform:'none',offset:1}];
-[...g.children].forEach((el,k)=>{try{el.animate(kf,{duration:700,delay:k*70,easing:'cubic-bezier(.3,1.6,.5,1)',fill:'both'})}catch(e){}});
+const kf=[{transform:'none',color:'inherit',offset:0,easing:'cubic-bezier(.3,1.6,.5,1)'},{transform:'translateY(-10px) rotate(-7deg) scale(1.15)',color:'#f59e0b',offset:.3,easing:'cubic-bezier(.3,1.6,.5,1)'},{transform:'translateY(2px) rotate(2deg)',offset:.65,easing:'cubic-bezier(.3,1.6,.5,1)'},{transform:'none',offset:1}];
+[...g.children].forEach((el,k)=>{try{el.animate(kf,{duration:700,delay:k*70,easing:'linear',fill:'both'})}catch(e){}});
 setTimeout(()=>{g.textContent='Budget';busy=false},1150)};
 /* on wide screens the header logo is hidden and "Budget" is drawn by the sidebar (nav::before): animate a copy placed exactly over it */
 const goSide=nav=>{if(busy)return;busy=true;const cs=getComputedStyle(nav,'::before'),nr=nav.getBoundingClientRect(),o=document.createElement('span');
 o.style.cssText='position:fixed;z-index:60;pointer-events:none;white-space:nowrap;left:'+(nr.left+(parseFloat(cs.left)||24))+'px;top:'+(nr.top+(parseFloat(cs.top)||18))+'px;font:'+cs.font+';letter-spacing:'+cs.letterSpacing+';color:'+cs.color+';line-height:'+cs.lineHeight;
 o.innerHTML=[...'Budget'].map(c=>`<i style="display:inline-block;font-style:italic">${c}</i>`).join('');document.body.appendChild(o);nav.classList.add('lgx');
-const kf=[{transform:'none',color:cs.color,offset:0},{transform:'translateY(-10px) rotate(-7deg) scale(1.15)',color:'#f59e0b',offset:.3},{transform:'translateY(2px) rotate(2deg)',offset:.65},{transform:'none',offset:1}];
-[...o.children].forEach((el,k)=>{try{el.animate(kf,{duration:700,delay:k*70,easing:'cubic-bezier(.3,1.6,.5,1)',fill:'both'})}catch(e){}});
+const kf=[{transform:'none',color:cs.color,offset:0,easing:'cubic-bezier(.3,1.6,.5,1)'},{transform:'translateY(-10px) rotate(-7deg) scale(1.15)',color:'#f59e0b',offset:.3,easing:'cubic-bezier(.3,1.6,.5,1)'},{transform:'translateY(2px) rotate(2deg)',offset:.65,easing:'cubic-bezier(.3,1.6,.5,1)'},{transform:'none',offset:1}];
+[...o.children].forEach((el,k)=>{try{el.animate(kf,{duration:700,delay:k*70,easing:'linear',fill:'both'})}catch(e){}});
 setTimeout(()=>{o.remove();nav.classList.remove('lgx');busy=false},1150)};
 document.addEventListener('click',e=>{const r=g.getBoundingClientRect(),nav=document.querySelector('nav.bn');
 if(nav&&getComputedStyle(g).visibility==='hidden'){if(getComputedStyle(nav,'::before').content.indexOf('Budget')<0)return;const nr=nav.getBoundingClientRect(),x=e.clientX-nr.left,y=e.clientY-nr.top;if(x>=20&&x<=130&&y>=12&&y<=58)goSide(nav);return}
