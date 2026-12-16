@@ -199,14 +199,14 @@
   }
   window.budgetStory = open;
 
-  /* tapping the verified badge beside the user's name opens the story (not the badges inside the badge list).
+  /* tapping the verified badge beside the user's name opens the story (only the profile sheet).
      A finger is bigger than the 22px icon, so a tap within 12px of the badge counts too. */
   document.addEventListener('click', function (e) {
     if (ROOT) return;
     var hit = null, list = document.querySelectorAll('svg.vb'), x = e.clientX, y = e.clientY, P = 12;
     for (var i = 0; i < list.length; i++) {
       var v = list[i];
-      if (v.closest('.bd-gpn')) continue;
+      if (v.closest('.bd-gpn, .ac')) continue; /* only the badge in the profile sheet, not the Settings card or the badge list */
       var r = v.getBoundingClientRect();
       if (!r.width) continue;
       if (x >= r.left - P && x <= r.right + P && y >= r.top - P && y <= r.bottom + P) { hit = v; break; }
