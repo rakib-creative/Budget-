@@ -270,9 +270,10 @@ const DID=(()=>{try{let v=localStorage.getItem('dvid');if(!v){v=Math.random().to
 function dvName(){const ua=navigator.userAgent||'';const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS X|Macintosh/.test(ua)?'Mac':/CrOS/.test(ua)?'Chromebook':/Linux/.test(ua)?'Linux':'Device';
 const br=/Edg\//.test(ua)?'Edge':/OPR\/|Opera/.test(ua)?'Opera':/SamsungBrowser/.test(ua)?'Samsung Internet':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Browser';
 let app=false;try{app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}return{n:br+' · '+os+(app?' (app)':''),k:/iPhone|iPad|Android/.test(ua)?'m':'d'}}
-window.DV={};window.DVID=DID;let dvLast=0;
+window.DV={};window.DVID=DID;window.dvInfo=dvName;let dvLast=0;
 function dvBeat(fresh){if(!U||U._off||BAD)return;dvLast=Date.now();const nm=dvName(),e={n:nm.n,k:nm.k,la:Date.now()};if(fresh){e.t=Date.now();e.out=firebase.firestore.FieldValue.delete()}
-db.doc('users/'+U.uid).set({dv:{[DID]:e}},{merge:true}).catch(()=>{})}
+db.doc('users/'+U.uid).set({dv:{[DID]:e}},{merge:true}).then(()=>{window.DVERR=null}).catch(er=>{window.DVERR=(er&&(er.code||er.message))||'error';if(window.dvPaint)dvPaint()})}
+window.dvBeat=dvBeat;
 function dvSync(d){try{const m=(d&&d.dv&&typeof d.dv==='object')?d.dv:{};window.DV=m;const me=m[DID];
 if(me&&me.out){dvLast=Date.now();toast(S.lang==='bn'?'অন্য ডিভাইস থেকে লগআউট করা হয়েছে':'You were logged out from another device');logout(true,true);return}
 if(!me)dvBeat(true);else if(Date.now()-dvLast>6e5)dvBeat(false);
@@ -564,12 +565,13 @@ root.querySelectorAll('.gp').forEach(g=>{let n=0;g.querySelectorAll('.sr').forEa
 /* ---- logged-in devices sheet ---- */
 function devSheet(){if(!U)return;cs=devSheet;back=openSet;const o=$('#m'),bn=S.lang==='bn',L=(e,b)=>bn?b:e,N=x=>bn?String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):x,DV=window.DV||{},me=window.DVID,now=Date.now();o.hidden=false;
 const fmt=t=>new Date(t).toLocaleString(loc(),{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+if(!DV[me]){DV[me]={...window.dvInfo(),la:now,t:now};if(!window.DVERR)window.dvBeat(true)}
 const ids=Object.keys(DV).filter(id=>id===me||(DV[id]&&DV[id].la&&now-DV[id].la<60*864e5)).sort((a,b)=>(a===me?-1:b===me?1:(DV[b].la||0)-(DV[a].la||0)));
 const others=ids.filter(id=>id!==me&&!(DV[id]&&DV[id].out));
 const row=id=>{const d=DV[id]||{},you=id===me,out=!!d.out;return`<div class="dv-r${you?' on':''}"><span class="dv-i">${d.k==='m'?'📱':'💻'}</span><div class="dv-t"><b>${esc(d.n||L('Device','ডিভাইস'))}${you?` <em>${L('This device','এই ডিভাইস')}</em>`:''}</b><small>${you?L('Active now','এখন সক্রিয়'):L('Last active: ','শেষ সক্রিয়: ')+esc(d.la?fmt(d.la):'—')}</small>${d.t?`<small>${L('Logged in: ','লগইন: ')}${esc(fmt(d.t))}</small>`:''}${out?`<small class="dv-p">${L('Logging out when it next opens the app','অ্যাপটি পরেরবার খুললে লগআউট হবে')}</small>`:''}</div>${you||out?'':`<button type="button" class="dv-b" data-a="dvo:${id}">${L('Log out','লগআউট')}</button>`}</div>`};
 const keep=(cs===devSheet&&o.firstElementChild)?o.firstElementChild.scrollTop:0;
 o.innerHTML=`<div class="sheet full"><div class="sh fh"><button type="button" class="xb" data-a="cl" aria-label="${L('Close','বন্ধ')}">✕</button><h2>💻 ${L('Logged-in devices','লগইন করা ডিভাইস')}</h2></div>
-<p class="dv-n">${L('These are the devices where your account is logged in. If you do not recognise one, or lost a phone, log it out here.','আপনার অ্যাকাউন্ট যেসব ডিভাইসে লগইন আছে সেগুলো এখানে দেখা যায়। চিনতে না পারলে বা ফোন হারালে এখান থেকে লগআউট করুন।')}</p>
+${window.DVERR?`<p class="dv-n" style="color:var(--exp)">⚠️ ${L('Could not save or read the device list','ডিভাইসের তালিকা সেভ বা লোড করা যায়নি')} (${esc(String(window.DVERR))}). ${L('Check your Firestore rules and internet.','Firestore rules ও ইন্টারনেট দেখুন।')}</p>`:''}<p class="dv-n">${L('These are the devices where your account is logged in. If you do not recognise one, or lost a phone, log it out here.','আপনার অ্যাকাউন্ট যেসব ডিভাইসে লগইন আছে সেগুলো এখানে দেখা যায়। চিনতে না পারলে বা ফোন হারালে এখান থেকে লগআউট করুন।')}</p>
 ${ids.length?ids.map(row).join(''):`<p class="emp">${L('Loading…','লোড হচ্ছে…')}</p>`}
 ${others.length>1?`<div class="row"><button class="dng" data-a="dvall">${L('Log out all other devices','অন্য সব ডিভাইস থেকে লগআউট')}</button></div>`:''}
 <small class="dv-n">${L('A device logs out the next time it is online with the app open, and its AI keys and local data are removed. Your cloud data stays safe. Devices not used for 60 days are hidden from this list. If you think someone else has your Google password, change it from your Google account too.','ডিভাইসটি পরেরবার অনলাইনে অ্যাপ খুললেই লগআউট হবে, আর এর AI Key ও লোকাল ডেটা মুছে যাবে। ক্লাউডের ডেটা নিরাপদ থাকে। ৬০ দিন ব্যবহার না হলে ডিভাইস তালিকা থেকে লুকিয়ে যায়। অন্য কেউ আপনার Google পাসওয়ার্ড জানে মনে হলে Google অ্যাকাউন্ট থেকেও পাসওয়ার্ড বদলান।')}</small></div>`;
