@@ -10,7 +10,12 @@
   var L = function (e, b) { return bn() ? b : e; };
   var N = function (x) { x = String(x); return bn() ? x.replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : x; };
   var CUR = function () { try { return (typeof csym === 'function' ? csym() : '৳').trim() || '৳'; } catch (e) { return '৳'; } };
-  var first = function () { try { var n = (typeof U !== 'undefined' && U && U.displayName) || ''; return n.split(' ')[0]; } catch (e) { return ''; } };
+  /* the story is about the person who opens it: their profile name (skipping titles like Md. / Mohammad), or Rafi if there is none */
+  var SKIP = /^(md|mohd|mohammad|mohammed|muhammad|mohamed|mst|mrs|mr|ms|dr|sk)\.?$/i;
+  var first = function () { try { var n = (typeof pn === 'function' ? pn() : (typeof U !== 'undefined' && U && U.displayName)) || '', p = String(n).trim().split(/\s+/), k; for (k = 0; k < p.length; k++) if (p[k].length > 1 && !SKIP.test(p[k]) && p[k].indexOf('@') < 0) return p[k]; return ''; } catch (e) { return ''; } };
+  /* Bangla possessive: রাকিব -> রাকিবের, রিমা -> রিমার */
+  var OF = function (n) { return /[\u09BE-\u09CC\u0985-\u0994]$/.test(n) ? n + 'র' : n + 'ের'; };
+  var NM = function () { return first() || L('Rafi', 'রাফি'); };
   var reduced = function () { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
   /* ---------- styles ---------- */
@@ -104,7 +109,7 @@
 
   /* ---------- scenes ---------- */
   var SC = [
-    { d: 6500, t: function () { return [L('Meet Rafi', 'পরিচয় করুন রাফির সাথে'), L('Rickshaw, bazaar, bills, loans. Money moves all day, and he cannot tell where it goes.', 'রিকশা, বাজার, বিল, ধার। সারাদিন টাকা আসে-যায়, কিন্তু কোথায় যায় সে বুঝতে পারে না।')]; },
+    { d: 6500, t: function () { var n = NM(); return [L('Meet ' + n, 'পরিচয় করুন ' + OF(n) + ' সাথে'), L('Rickshaw, bazaar, bills, loans. Money moves all day, and ' + n + ' cannot tell where it goes.', 'রিকশা, বাজার, বিল, ধার। সারাদিন টাকা আসে-যায়, কিন্তু কোথায় যায় ' + n + ' বুঝতে পারেন না।')]; },
       h: function () {
         var c = CUR(), chips = [
           [L('Rickshaw', 'রিকশা'), c + N(30), '', '6%', '12%', '0s'], [L('Bazaar', 'বাজার'), c + N(850), 'r', '58%', '4%', '.25s'],
@@ -114,12 +119,12 @@
           '<div class="bs-q" style="left:44%;top:32%;--d:1.2s">?</div><div class="bs-q" style="left:84%;top:42%;--d:1.4s">?</div><div class="bs-q" style="left:24%;top:48%;--d:1.6s">?</div>' +
           '<div class="bs-th">' + L('Where did my money go?', 'আমার টাকা গেল কোথায়?') + '</div>' + person('walk') + '<div class="bs-rd"></div></div>';
       } },
-    { d: 6200, t: function () { return [L('Then, one day…', 'তারপর একদিন…'), L('He installed Budget on his phone. Quick, free, and no complicated setup.', 'সে ফোনে Budget ইনস্টল করল। দ্রুত, ফ্রি, কোনো জটিল সেটআপ নেই।')]; },
+    { d: 6200, t: function () { var n = NM(); return [L('Then, one day…', 'তারপর একদিন…'), L(n + ' installed Budget. Quick, free, and no complicated setup.', n + ' ফোনে Budget ইনস্টল করলেন। দ্রুত, ফ্রি, কোনো জটিল সেটআপ নেই।')]; },
       h: function () {
         return '<div class="bs-sc"><div class="bs-ph"><div class="bs-ps"><div class="bs-ins"><svg class="bs-rg" viewBox="0 0 46 46"><circle class="a" cx="23" cy="23" r="20"/><circle class="b" cx="23" cy="23" r="20"/></svg><div class="bs-btn">' + L('Install', 'ইনস্টল') + '</div></div>' +
           '<div class="bs-ok">' + ICON.replace('class="bs-ic"', 'class="bs-ic pop"') + '</div><div class="bs-lbl" style="position:absolute;bottom:22%">Budget</div></div></div>' + confetti(22, 3.1) + person('happy', ' style="left:16%;width:22%;bottom:0"') + '</div>';
       } },
-    { d: 6800, t: function () { return [L('Every taka finds its place', 'প্রতিটি টাকা পায় তার জায়গা'), L('Entries sort into categories and wallets, so he finally sees where the money goes.', 'এন্ট্রি ক্যাটাগরি ও ওয়ালেটে গুছিয়ে যায়, তাই সে অবশেষে দেখতে পায় টাকা কোথায় যাচ্ছে।')]; },
+    { d: 6800, t: function () { return [L('Every taka finds its place', 'প্রতিটি টাকা পায় তার জায়গা'), L('Entries sort into categories and wallets, so ' + NM() + ' finally sees where the money goes.', 'এন্ট্রি ক্যাটাগরি ও ওয়ালেটে গুছিয়ে যায়, তাই ' + NM() + ' অবশেষে দেখতে পান টাকা কোথায় যাচ্ছে।')]; },
       h: function () {
         var c = CUR(), fl = [['-34px', '-10px', '0s', L('Rent', 'ভাড়া')], ['120px', '-20px', '.15s', L('Tea', 'চা')], ['-110px', '60px', '.3s', L('Salary', 'বেতন')], ['110px', '90px', '.45s', L('Bazaar', 'বাজার')], ['-80px', '150px', '.6s', L('Rickshaw', 'রিকশা')], ['80px', '170px', '.75s', L('Loan', 'ধার')]];
         var seg = [[96, 0, '#6366f1'], [66, -96, '#ff7b8f'], [50, -162, '#4fd1aa'], [39.3, -212, '#ffd166']], d = '';
@@ -129,7 +134,7 @@
           '<div class="bs-ls">' + rows.map(function (r, i) { return '<div class="bs-li" style="--c:' + r[0] + ';--d:' + (2.3 + i * 0.25) + 's"><i></i>' + r[1] + '<span>' + r[2] + '</span></div>'; }).join('') + '</div></div></div>' +
           fl.map(function (f) { return '<div class="bs-f" style="--x:' + f[0] + ';--y:' + f[1] + ';--d:' + f[2] + '">' + f[3] + '</div>'; }).join('') + '</div>';
       } },
-    { d: 6800, t: function () { return [L('Daily life, made easy', 'প্রতিদিনের জীবন সহজ'), L('Quick entries, bill reminders and auto-entries do the boring work for him.', 'দ্রুত এন্ট্রি, বিলের রিমাইন্ডার আর অটো এন্ট্রি বিরক্তিকর কাজটা তার হয়ে করে দেয়।')]; },
+    { d: 6800, t: function () { return [L('Daily life, made easy', 'প্রতিদিনের জীবন সহজ'), L('Quick entries, bill reminders and auto-entries do the boring work for ' + NM() + '.', 'দ্রুত এন্ট্রি, বিলের রিমাইন্ডার আর অটো এন্ট্রি বিরক্তিকর কাজটা ' + OF(NM()) + ' হয়ে করে দেয়।')]; },
       h: function () {
         var c = CUR(), svg = function (p) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
         var rows = [['#f59e0b', svg('<path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 5h-2M8 3v3M12 3v3"/>'), L('Tea', 'চা'), L('8:10 am · Quick entry', 'সকাল ৮:১০ · দ্রুত এন্ট্রি'), c + N(20), '0.3s'],
@@ -141,8 +146,8 @@
         }).join('') + '</div>' + person('happy walk', ' style="left:14%;width:24%;bottom:2%"') + '</div>';
       } },
     { d: 0, t: function () {
-        var n = first();
-        return [n ? L('Calm. In control, ' + n + '.', 'নিশ্চিন্ত। নিয়ন্ত্রণে, ' + n + '।') : L('Calm. In control.', 'নিশ্চিন্ত। নিয়ন্ত্রণে।'), L('Savings grow, loans are tracked, and he sleeps well. You can write your own story too.', 'সঞ্চয় বাড়ে, ধারের হিসাব থাকে, রাতে ভালো ঘুম হয়। আপনিও নিজের গল্প লিখতে পারেন।')];
+        var n = NM();
+        return [L(n + ' is calm now', n + ' এখন নিশ্চিন্ত'), L('Savings grow, loans are tracked, and ' + n + ' sleeps well. A calm money life starts with Budget.', 'সঞ্চয় বাড়ে, ধারের হিসাব থাকে, ' + OF(n) + ' রাতে ভালো ঘুম হয়। নিশ্চিন্ত টাকার জীবন শুরু হয় Budget দিয়ে।')];
       },
       h: function () {
         var coins = '';
@@ -184,7 +189,7 @@
   function open() {
     if (ROOT) return;
     if (!document.getElementById('bst-css')) { var st = document.createElement('style'); st.id = 'bst-css'; st.textContent = CSS; document.head.appendChild(st); }
-    ROOT = document.createElement('div'); ROOT.id = 'bst'; ROOT.setAttribute('role', 'dialog'); ROOT.setAttribute('aria-modal', 'true'); ROOT.setAttribute('aria-label', L('Rafi\'s story', 'রাফির গল্প'));
+    ROOT = document.createElement('div'); ROOT.id = 'bst'; ROOT.setAttribute('role', 'dialog'); ROOT.setAttribute('aria-modal', 'true'); ROOT.setAttribute('aria-label', L(NM() + '\'s story', OF(NM()) + ' গল্প'));
     ROOT.innerHTML = '<div class="bs-top"><div class="bs-pg"></div><button class="bs-x" data-bs="x" aria-label="' + L('Close', 'বন্ধ') + '">✕</button></div><div class="bs-stage"></div><div class="bs-cap"></div>';
     document.body.appendChild(ROOT);
     document.documentElement.style.overflow = document.body.style.overflow = 'hidden';
