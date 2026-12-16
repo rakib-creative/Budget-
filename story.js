@@ -185,7 +185,6 @@
     if (ROOT) return;
     if (!document.getElementById('bst-css')) { var st = document.createElement('style'); st.id = 'bst-css'; st.textContent = CSS; document.head.appendChild(st); }
     ROOT = document.createElement('div'); ROOT.id = 'bst'; ROOT.setAttribute('role', 'dialog'); ROOT.setAttribute('aria-modal', 'true'); ROOT.setAttribute('aria-label', L('Rafi\'s story', 'রাফির গল্প'));
-    if (reduced()) ROOT.className = 'rm';
     ROOT.innerHTML = '<div class="bs-top"><div class="bs-pg"></div><button class="bs-x" data-bs="x" aria-label="' + L('Close', 'বন্ধ') + '">✕</button></div><div class="bs-stage"></div><div class="bs-cap"></div>';
     document.body.appendChild(ROOT);
     document.documentElement.style.overflow = document.body.style.overflow = 'hidden';
@@ -200,10 +199,19 @@
   }
   window.budgetStory = open;
 
-  /* tapping the verified badge beside the user's name opens the story (not the badge list's own badges) */
+  /* tapping the verified badge beside the user's name opens the story (not the badges inside the badge list).
+     A finger is bigger than the 22px icon, so a tap within 12px of the badge counts too. */
   document.addEventListener('click', function (e) {
-    var v = e.target.closest && e.target.closest('svg.vb');
-    if (!v || v.closest('.bd-gpn') || ROOT) return;
+    if (ROOT) return;
+    var hit = null, list = document.querySelectorAll('svg.vb'), x = e.clientX, y = e.clientY, P = 12;
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      if (v.closest('.bd-gpn')) continue;
+      var r = v.getBoundingClientRect();
+      if (!r.width) continue;
+      if (x >= r.left - P && x <= r.right + P && y >= r.top - P && y <= r.bottom + P) { hit = v; break; }
+    }
+    if (!hit) return;
     e.preventDefault(); e.stopPropagation(); open();
   }, true);
 })();
