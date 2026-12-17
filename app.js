@@ -1314,6 +1314,7 @@ function close(){Q('#ai').hidden=true;document.documentElement.style.overflow=do
 function drawKey(){const k=Q('#aik'),ok=has();let pf=rd(KP)==='fast'?'fast':'best';show('key');
 k.innerHTML=`<div class="ai-k"><h2><span class="ai-ico">${SP}</span>${L('Connect AI','AI সংযুক্ত করুন')}<button type="button" class="xb" id="aikx" aria-label="Close" style="margin-left:auto">✕</button></h2>
 <p>${L('The AI chat runs on your own free API key. Add a Gemini key, a Groq key, or both. With both, the chat uses the better one first and switches automatically when one reaches its free limit. Your insights for the selected period (totals, categories, budgets, wallets and recent records) are sent only to the service that answers, and only when you send a message.','এই AI চ্যাট আপনার নিজের ফ্রি API Key দিয়ে চলে। Gemini Key, Groq Key বা দুটোই দিতে পারেন। দুটো দিলে চ্যাট আগে ভালোটা ব্যবহার করে, আর একটির ফ্রি সীমা শেষ হলে নিজে থেকেই অন্যটিতে চলে যায়। আপনি মেসেজ পাঠালে তবেই নির্বাচিত সময়ের ইনসাইট (মোট, ক্যাটাগরি, বাজেট, ওয়ালেট ও সাম্প্রতিক রেকর্ড) শুধু যে সেবা উত্তর দেয় তার কাছে যায়।')}</p>
+${has()?'':gIn()?`<div class="ai-gu"><span>✨ <b>${L('No key? Use free guest AI','Key নেই? ফ্রি গেস্ট AI ব্যবহার করুন')}</b><br>${L('2 free questions a day, on your account.','আপনার অ্যাকাউন্টে দিনে ২টি ফ্রি প্রশ্ন।')}</span><button type="button" id="aigu">${L('Use guest AI','গেস্ট AI')}</button></div>`:`<div class="ai-gu"><span>✨ <b>${L('No API key? Log in for free guest AI','API Key নেই? লগইন করে ফ্রি গেস্ট AI নিন')}</b><br>${L('Log in with Google and ask 2 free questions a day, no key needed.','Google দিয়ে লগইন করুন, Key ছাড়াই দিনে ২টি ফ্রি প্রশ্ন করুন।')}</span><button type="button" id="aigl" data-a="login">${L('Log in','লগইন')}</button></div>`}
 <div class="ai-wn">⚠️ <b>${L('Recommended: use Monthly','পরামর্শ: মাসিক (Monthly) ব্যবহার করুন')}</b> ${L('Daily to Monthly analysis works best. 3 months, 6 months and Yearly send a lot of data and may hit the free limit, fail, or give less accurate answers.','দৈনিক থেকে মাসিক বিশ্লেষণই সবচেয়ে ভালো কাজ করে। ৩ মাস, ৬ মাস ও বার্ষিক বেছে নিলে অনেক ডেটা যায়, তাই ফ্রি সীমা শেষ হতে পারে, এরর আসতে পারে বা উত্তর কম নির্ভুল হতে পারে।')}</div>
 <div class="ai-sec"><div class="ai-st"><span><b>Google Gemini</b> <small>${L('best quality','সেরা মান')}</small></span><a class="ai-get2" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">${L('Get free key ↗','ফ্রি কি নিন ↗')}</a></div>
 <input id="aiki" type="password" placeholder="AIzaSy..." autocomplete="off" autocapitalize="off" spellcheck="false"></div>
@@ -1335,8 +1336,8 @@ if(q&&!/^gsk_\S{16,}$/.test(q))return T(L('Groq keys start with gsk_','Groq Key 
 const syE=Q('#aisy');if(auto&&syE&&syE.checked&&U&&!U._off&&!ekRaw())return;if(syE&&syE.checked&&U&&!U._off&&!ekRaw()&&!(await askPass()))return;const sy=!!(syE&&syE.checked&&U&&!U._off&&ekRaw()),rm=Q('#aikm').checked||sy,wasSy=localStorage.getItem('ai_sync')==='1';try{[KG,KQ].forEach(x=>{sessionStorage.removeItem(x);localStorage.removeItem(x)});const st=rm?localStorage:sessionStorage;if(a)st.setItem(KG,a);if(q)st.setItem(KQ,q);localStorage.setItem(KP,pf);if(sy)localStorage.setItem('ai_sync','1');else{localStorage.removeItem('ai_sync');if(wasSy&&!ekRaw())window.aiFFx=['ai']}}catch(e){return toast('✗')}
 if(U&&(sy||wasSy)){try{push()}catch(e){}}
 cool={};bad={};gm=null;paint();toast(sy?L('Saved and synced to your account','সেভ হয়েছে ও অ্যাকাউন্টে সিঙ্ক হচ্ছে'):L('API key saved','API Key সেভ হয়েছে'));if(!auto)drawChat();else{const sb=Q('#aiks');if(sb)sb.textContent=L('Done ✓','হয়েছে ✓')}};
-let at=null;const au=()=>{clearTimeout(at);at=setTimeout(()=>{if(Q('#aiki')===i)save(true)},900)};i.oninput=j.oninput=au;Q('#aikx').onclick=close;Q('#aiks').onclick=()=>save();i.onkeydown=j.onkeydown=e=>{if(e.key==='Enter')save()};
-Q('#aikc').onclick=()=>drawChat();
+let at=null;const au=()=>{clearTimeout(at);at=setTimeout(()=>{if(Q('#aiki')===i)save(true)},900)};i.oninput=j.oninput=au;Q('#aikx').onclick=close;Q('#aiks').onclick=()=>save();{const gu=Q('#aigu');if(gu)gu.onclick=drawChat;const gl=Q('#aigl');if(gl)gl.addEventListener('click',()=>setTimeout(close,50))}i.onkeydown=j.onkeydown=e=>{if(e.key==='Enter')save()};
+Q('#aikc').onclick=()=>has()||gIn()?drawChat():close();
 const r=Q('#aikr');if(r)r.onclick=()=>{const was=localStorage.getItem('ai_sync')==='1';window.aiWipe();if(was&&U){window.aiSyncRm=true;try{push()}catch(e){}}cool={};bad={};gm=null;hist=[];view=[];chId=null;paint();close();toast(L('API keys removed','API Key মুছে গেছে'))};
 setTimeout(()=>{try{(i.value?j:i).focus()}catch(e){}},60)}
 
@@ -1481,7 +1482,7 @@ finally{typing(false);busy=false;const s2=Q('#aisd');if(s2)s2.disabled=false}}
 async function fetchR(url,opt,n=2,d=1000){try{const r=await fetch(url,opt);if((r.status===429||r.status===503)&&n>0){await new Promise(s=>setTimeout(s,d));return fetchR(url,opt,n-1,d*2)}return r}catch(e){if(n>0&&navigator.onLine){await new Promise(s=>setTimeout(s,d));return fetchR(url,opt,n-1,d*2)}throw e}}
 
 /* ---- wiring ---- */
-Q('#aib').addEventListener('click',()=>{if(!navigator.onLine)return;open('chat')});
+Q('#aib').addEventListener('click',()=>{if(!navigator.onLine)return;open(has()||gIn()?'chat':'key')});
 Q('#ai').addEventListener('click',e=>{if(e.target===Q('#ai'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!Q('#ai').hidden)close()});
 addEventListener('online',paint);addEventListener('offline',paint);
