@@ -418,3 +418,12 @@ nav.bn.lgx::before{visibility:hidden}
 .sheet textarea{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
 .pf-d{margin:0 0 12px}.pf-a{margin:0 0 8px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}.pf-r{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;color:var(--mut);font-size:13px;margin-bottom:8px}
 .pf-ok{display:block;color:#1d9bf0;font-weight:700;font-size:12.5px}.pf-hint{display:block;width:100%;max-width:300px;margin:4px auto 0;border:0;background:none;font:inherit;cursor:pointer;color:inherit}.pf-hint small{display:block;margin-top:5px;color:var(--mut);font-size:12.5px}.pf-hint .pf-bar{height:5px}
+.aipw-ic{font-size:34px;line-height:1;margin-bottom:6px}
+.aipw-code{font:700 18px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;word-break:break-all;padding:16px 10px;border-radius:14px;background:var(--bg);border:2px dashed var(--acc);color:var(--ink);user-select:all;letter-spacing:.3px}
+.aipw-bt{display:flex;gap:8px;margin:8px 0 6px}.aipw-bt button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.aipw-in{position:relative}.aipw-in input{padding-right:46px!important}.aipw-ey{position:absolute;right:4px;top:3px;width:40px;height:40px;border:0;background:none;font-size:18px;cursor:pointer;opacity:.7}
+.aipw-k{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:13.5px;line-height:1.45;cursor:pointer}
+.aipw-k input{width:20px!important;height:20px;margin:1px 0 0!important;padding:0!important;flex:none}
+.aipw-c .row{display:flex;gap:8px}.aipw-c .row button{flex:1}.aipw-c .row .p:disabled{opacity:.45}
+.aipw-u{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:12px;border-radius:14px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.5)}
+.aipw-ut{font-size:13.5px;font-weight:700;line-height:1.4}.aipw-ub{flex:none;border:0;border-radius:12px;padding:10px 14px;background:var(--acc);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
