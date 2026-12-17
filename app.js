@@ -1194,7 +1194,8 @@ try{r=await fetch(GW,{method:'POST',headers:{'Content-Type':'application/json'},
 catch(e){typing(false);return add('a','⚠️ '+L('Could not reach the free guest AI. Check your internet, or add your own free key with 🔑 above.','ফ্রি গেস্ট AI-তে পৌঁছানো যায়নি। ইন্টারনেট দেখুন, অথবা উপরের 🔑 দিয়ে নিজের ফ্রি Key দিন।'),true)}
 typing(false);
 if(r.status===429||(d&&d.error==='limit'))return gLimit();
-if(!r.ok||!d||!d.reply)return add('a','⚠️ '+L('The free guest AI is busy right now. Please try again in a moment, or add your own free Gemini or Groq key with 🔑 above.','ফ্রি গেস্ট AI এখন ব্যস্ত। একটু পরে আবার চেষ্টা করুন, অথবা উপরের 🔑 দিয়ে নিজের ফ্রি Gemini বা Groq Key দিন।'),true);
+if(d&&!d.reply)d.reply=d.response||d.answer||d.text||(d.result&&d.result.response)||'';
+if(!r.ok||!d||!d.reply){try{console.warn('[Guest AI] HTTP '+r.status,d)}catch(e){}return add('a','⚠️ '+L('The free guest AI is busy right now. Please try again in a moment, or add your own free Gemini or Groq key with 🔑 above.','ফ্রি গেস্ট AI এখন ব্যস্ত। একটু পরে আবার চেষ্টা করুন, অথবা উপরের 🔑 দিয়ে নিজের ফ্রি Gemini বা Groq Key দিন।')+' ('+r.status+(d&&d.error?': '+String(d.error).slice(0,60):'')+')',true)}
 gSet(typeof d.left==='number'?Math.min(GLIM,Math.max(0,GLIM-d.left)):gUsed()+1);
 hist.push({role:'user',parts:[{text}]},{role:'model',parts:[{text:d.reply}]});add('a',d.reply,false,L('Guest AI','গেস্ট AI'));gbPaint()}
 finally{typing(false);busy=false;const s2=Q('#aisd');if(s2)s2.disabled=false}}
