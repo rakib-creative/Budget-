@@ -411,3 +411,10 @@ nav.bn.lgx::before{visibility:hidden}
 .aipw-c small{display:block;color:var(--mut);font-size:12.5px;line-height:1.5;margin:2px 0 10px}
 .aipw-e{color:var(--exp);font-size:13px;font-weight:700;min-height:18px;margin-bottom:4px}
 .aipw-l{border:0;background:none;color:var(--acc);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;padding:4px 0;cursor:pointer}
+/* profile details + blue verified badge */
+.vb.blue g{fill:#1d9bf0!important}.vb.blue path{stroke:#fff!important}.vb.blue{filter:drop-shadow(0 0 3px rgba(29,155,240,.55))}
+.pf-pr{margin:6px 0 4px;text-align:left}.pf-bar{display:block;height:6px;border-radius:6px;background:var(--line);overflow:hidden}.pf-bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:6px;transition:width .3s}.pf-pr.ok .pf-bar i,.pf-pr.ok~* .pf-bar i{background:#1d9bf0}.pf-pr small{display:block;margin-top:5px;color:var(--mut);font-size:12.5px;line-height:1.4}.pf-pr.ok small{color:#1d9bf0;font-weight:700}
+.pf-n{display:block;margin:10px 0 2px;color:var(--mut);font-size:12.5px;line-height:1.5}
+.sheet textarea{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.pf-d{margin:0 0 12px}.pf-a{margin:0 0 8px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}.pf-r{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;color:var(--mut);font-size:13px;margin-bottom:8px}
+.pf-ok{display:block;color:#1d9bf0;font-weight:700;font-size:12.5px}.pf-hint{display:block;width:100%;max-width:300px;margin:4px auto 0;border:0;background:none;font:inherit;cursor:pointer;color:inherit}.pf-hint small{display:block;margin-top:5px;color:var(--mut);font-size:12.5px}.pf-hint .pf-bar{height:5px}
