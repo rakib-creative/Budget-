@@ -403,3 +403,11 @@ input[type="search"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http
 
 nav.bn.lgx::before{visibility:hidden}
 #lgo,.bn::before{-webkit-tap-highlight-color:transparent}
+/* sync passphrase dialog */
+#aipw{position:fixed;inset:0;z-index:3200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,20,.55)}
+.aipw-c{width:100%;max-width:400px;background:var(--card);color:var(--ink);border-radius:20px;padding:20px 18px 16px;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+.aipw-c h3{margin:0 0 8px;font-size:18px}.aipw-c p{margin:0 0 12px;font-size:13.5px;line-height:1.55;color:var(--mut)}
+.aipw-c input{display:block;width:100%;box-sizing:border-box;margin-bottom:8px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.aipw-c small{display:block;color:var(--mut);font-size:12.5px;line-height:1.5;margin:2px 0 10px}
+.aipw-e{color:var(--exp);font-size:13px;font-weight:700;min-height:18px;margin-bottom:4px}
+.aipw-l{border:0;background:none;color:var(--acc);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;padding:4px 0;cursor:pointer}
