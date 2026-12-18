@@ -447,3 +447,5 @@ nav.bn.lgx::before{visibility:hidden}
 .lg-l{background:none;border:0;color:var(--acc);font:inherit;font-weight:700;font-size:14px;padding:8px;cursor:pointer;min-height:40px}
 .lg-c .aipw-e{min-height:0;text-align:left;font-size:13px}
 #aipw form.aipw-c{display:block}
+
+.lg-ts{display:flex;justify-content:center;min-height:0;margin:2px 0}.lg-ts:empty{display:none}
