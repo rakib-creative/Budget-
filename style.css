@@ -466,3 +466,35 @@ nav.bn.lgx::before{visibility:hidden}
 .brn .ai-1.a .ai-b{box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 1px 8px var(--sh)}
 @keyframes brwave{0%{transform:translateY(0) scale(1)}25%{transform:translateY(-7px) scale(1.025,.97)}50%{transform:translateY(3px) scale(.99,1.02)}75%{transform:translateY(-2px)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.brn .ai-s,.brn .ai-s::before,.brn .ai-s::after,.brn .ai-1.brw .ai-b,.brn .ai-f.brp .ai-s{animation:none}}
+
+/* upload-picture placeholder and About website card */
+.pf-up{width:96px;height:96px;margin:6px auto;border-radius:50%;border:2px dashed var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card));color:var(--acc);display:grid;place-items:center;align-content:center;gap:2px;padding:0;cursor:pointer;font:inherit}
+.pf-up span{font-size:11px;font-weight:600;line-height:1.1;max-width:80px}.pf-up:active{transform:scale(.96)}
+.ab-web{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:16px;border-radius:20px;text-decoration:none;color:var(--on);background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#0b1020));box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 35%,transparent),inset 0 1px 1px rgba(255,255,255,.35);position:relative;overflow:hidden;transition:transform .2s}
+.ab-web::before{content:"";position:absolute;right:-30px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%)}
+.ab-web:active{transform:scale(.98)}
+.ab-wi{flex:none;width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center;backdrop-filter:blur(6px)}
+.ab-wt{flex:1;min-width:0;text-align:left;display:block;position:relative}.ab-wt b{display:block;font-size:16px}.ab-wt small{display:block;opacity:.85;font-size:12.5px;line-height:1.4;margin:2px 0 5px}.ab-wt em{font-style:normal;font-size:12px;font-weight:600;background:rgba(255,255,255,.2);padding:2px 9px;border-radius:99px;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ab-ar{font-size:22px;font-weight:700;position:relative}
+/* AI Brain on: richer glass (aurora backdrop, frosted bubbles, glass composer) */
+.brn .ais{position:relative;isolation:isolate;overflow:hidden}
+.brn .ais::before,.brn .ais::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(46px);opacity:.55;pointer-events:none}
+.brn .ais::before{width:300px;height:300px;left:-90px;top:12%;background:color-mix(in srgb,var(--acc) 60%,#7be0ff);animation:braur1 16s ease-in-out infinite}
+.brn .ais::after{width:280px;height:280px;right:-90px;bottom:8%;background:color-mix(in srgb,var(--acc) 45%,#ff9bd8);animation:braur2 19s ease-in-out infinite}
+@keyframes braur1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(70px,90px) scale(1.18)}}
+@keyframes braur2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-80px,-70px) scale(1.15)}}
+.brn .ai-1.a .ai-b{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.28));-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 24px rgba(30,40,90,.12),inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.2)}
+.brn .ai-1.u .ai-b{background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 82%,#fff),var(--acc) 60%,color-mix(in srgb,var(--acc) 70%,#000));border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 38%,transparent),inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 -8px 14px rgba(0,0,0,.12);position:relative;overflow:hidden}
+.brn .ai-1.u .ai-b::after{content:"";position:absolute;left:8%;top:0;width:60%;height:46%;border-radius:0 0 60% 60%;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0));pointer-events:none}
+.brn .ai-f{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.7));-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-top:1px solid rgba(255,255,255,.6)}
+.brn .ai-f textarea{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 2px 6px rgba(30,40,90,.08),0 1px 0 rgba(255,255,255,.8)}
+.brn .ai-f textarea:focus{outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent),inset 0 2px 6px rgba(30,40,90,.06)}
+.brn .ai-ty .ai-b{background:rgba(255,255,255,.5)}
+:root[data-theme="dark"] .brn .ai-1.a .ai-b{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:rgba(255,255,255,.16)}
+:root[data-theme="dark"] .brn .ai-f textarea{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+html[data-theme="dark"] .brn .ai-1.a .ai-b{box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.22)}
+html[data-theme="dark"] .brn .ai-f{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.1));border-top-color:rgba(255,255,255,.14)}
+html[data-theme="dark"] .brn .ai-f textarea{box-shadow:inset 0 2px 6px rgba(0,0,0,.3)}
+html[data-theme="dark"] .brn .ai-ty .ai-b{background:rgba(255,255,255,.1)}
+html[data-theme="dark"] .brn .ais::before,html[data-theme="dark"] .brn .ais::after{opacity:.32}
+@media(prefers-reduced-motion:reduce){.brn .ais::before,.brn .ais::after{animation:none}}
