@@ -21,9 +21,9 @@ const cleanS=()=>cleanO(S);
 const ld=k=>{try{const x=JSON.parse(localStorage.getItem(k));return x&&x.cats?cleanO(x):null}catch(e){return null}};
 let S=def();
 /* ---- cloud state ---- */
-let U=null,unsub=null,timer=null,dirty=false,first=true;
+let U=null,unsub=null,timer=null,dirty=false,first=true,cloudOk=false;
 const CID=Math.random().toString(36).slice(2),ukey=()=>U?K+'.'+U.uid:K,dk=()=>'hishab.dirty.'+(U?U.uid:'');
-const sv=()=>{try{localStorage.setItem(ukey(),JSON.stringify(S))}catch(e){window.GD&&GD.lsFail(e)}push()},t=k=>D[S.lang][k],loc=()=>S.lang==='bn'?'bn-BD':'en-US';
+const sv=()=>{if(U&&!U._off&&!cloudOk)return;try{localStorage.setItem(ukey(),JSON.stringify(S))}catch(e){window.GD&&GD.lsFail(e)}push()},t=k=>D[S.lang][k],loc=()=>S.lang==='bn'?'bn-BD':'en-US';
 const CODES='AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWL'.split(' '),_cs={};
 const csymOf=c=>_cs[c]||(_cs[c]=(()=>{try{const p=new Intl.NumberFormat('en',{style:'currency',currency:c,currencyDisplay:'narrowSymbol'}).formatToParts(0).find(x=>x.type==='currency').value;return/[A-Za-z]{2,}/.test(p)?p+' ':p}catch(e){return c+' '}})()),cur=()=>CODES.includes(S.cur)?S.cur:'BDT',csym=()=>csymOf(cur());
 const hmask=()=>!!(S&&S.hm===true&&!window.__hrev&&!window.__hx);
@@ -307,7 +307,7 @@ q('#aipwo').onclick=go;o.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev
 const EKW=["apple", "arrow", "baby", "bag", "ball", "bank", "bear", "bell", "bird", "boat", "book", "bowl", "bread", "brick", "bridge", "brush", "cake", "camel", "candle", "car", "card", "castle", "cat", "chair", "cheese", "cherry", "cloud", "clock", "coat", "coin", "cow", "crab", "crown", "cup", "deer", "desk", "dog", "door", "dove", "dragon", "drum", "duck", "eagle", "earth", "egg", "elbow", "fan", "farm", "feather", "fence", "field", "fish", "flag", "flower", "fog", "fork", "fox", "frog", "garden", "gate", "gift", "glass", "goat", "gold", "grape", "grass", "hammer", "hand", "harbor", "hat", "hill", "honey", "horse", "house", "ice", "island", "jacket", "jar", "jelly", "kettle", "key", "kite", "knife", "lake", "lamp", "leaf", "lemon", "lion", "lamb", "mango", "maple", "market", "melon", "milk", "mirror", "moon", "mouse", "nest", "net", "night", "noodle", "ocean", "olive", "onion", "orange", "otter", "owl", "paint", "panda", "paper", "peach", "pearl", "pen", "piano", "pizza", "planet", "plate", "pond", "potato", "puppy", "queen", "rabbit", "rain", "river", "road", "robot", "rock", "rose", "sail", "salad", "salt", "sand", "school", "seed", "shell", "ship", "shoe", "silver", "sky", "snow", "soap", "spoon", "star", "stone", "storm", "sugar", "summer", "sun", "swan", "table", "tea", "tent", "tiger", "toast", "tower", "train", "tree", "truck", "tulip", "turtle", "valley", "violin", "water", "wave", "whale", "wheel", "wind", "window", "winter", "wolf", "wood", "yacht", "zebra", "anchor", "basket", "beach", "blanket", "button", "camera", "canyon", "carpet", "cabin", "coral", "cotton", "desert", "dolphin", "engine", "falcon", "forest", "garlic", "ginger", "guitar", "hammock", "insect", "jungle", "ladder", "lantern", "magnet", "meadow", "orchard", "parrot", "pebble", "pepper", "pillow", "pocket", "rocket", "saddle", "sailor", "shadow", "spider", "spring", "statue", "stream", "sunset", "thunder", "ticket", "tunnel", "velvet", "violet", "walnut", "wallet", "whistle", "wizard", "worker", "yellow", "zipper", "cactus", "cookie", "dinner", "doctor", "donkey", "feast", "flute", "gadget", "hobby", "kitten", "laptop", "mailbox", "napkin", "oasis", "puzzle", "quilt", "rainbow", "sandwich", "teapot", "tomato", "umbrella", "vase", "waffle"];
 window.askPass=askPass;window.ekReset=ekReset;
 async function dec(d){return d.z?await ungz(d.z):d.state}
-async function flush(){if(!U||!dirty||U._off)return;clearTimeout(timer);timer=null;const u=U,snap=JSON.stringify(S);dirty=false;badge();
+async function flush(){if(!U||!dirty||U._off)return;if(!cloudOk){clearTimeout(timer);timer=setTimeout(flush,1500);return}clearTimeout(timer);timer=null;const u=U,snap=JSON.stringify(S);dirty=false;badge();
 if(window.GD&&!GD.okPush(snap))return;
 if(!pend){pend=Date.now();clearTimeout(pendT);pendT=setTimeout(()=>{try{badge()}catch(e){}},10500)}
 try{const pl={by:CID,at:firebase.firestore.FieldValue.serverTimestamp()};let z=null;if(snap.length>700000){try{z=await gz(snap)}catch(e){}}if(z){pl.z=z;pl.zv=1}else pl.state=snap;const raw=ekRaw(),E=!!(raw&&window.EKDOC);let FF=['by','at','state','z','zv'];if(E){FF=FF.concat(['ai','ch','ek']);pl.ek=window.EKDOC}if(window.aiSyncRm&&FF.indexOf('ai')<0)FF.push('ai');(window.aiFFx||[]).forEach(f=>{if(FF.indexOf(f)<0)FF.push(f)});
@@ -344,13 +344,16 @@ const d=s.exists?s.data():null;
 if(!d&&s.metadata.fromCache)return;
 window.EKDOC=d&&d.ek?d.ek:null;window.LASTD=d;ekCheck(d);aiSync(d);try{window.aiChMerge&&aiChMerge(d)}catch(e){}
 if(s.exists||!s.metadata.fromCache)dvSync(d);
+const fs=first;
 if(first){first=false;lo(false);
  const mine=ld(ukey());
  if(!d){const old=ld(K)||ld('mymoney.v1');
   if(mine)S=mine;else if(old&&confirm(t('mig')))S=old;else S=def();
-  push();R();return}
- if(localStorage.getItem(dk())&&mine){S=mine;push();R();return}}
-if(d&&d.by!==CID&&!dirty&&!timer){dec(d).then(str=>{if(U!==u||dirty||timer)return;const n=JSON.parse(str);if(n&&n.cats){if(window.GD&&!GD.okReplace(str,n))return;S=n;try{localStorage.setItem(ukey(),str)}catch(e){window.GD&&GD.lsFail(e)}try{window.GD&&GD.seen(n)}catch(x){}R();badge()}}).catch(()=>{})}
+  cloudOk=true;push();R();return}
+ if(localStorage.getItem(dk())&&mine){S=mine;cloudOk=true;push();R();return}
+ /* nothing of ours on this device: anything queued before the cloud copy arrived is only the blank default, drop it */
+ if(!mine){clearTimeout(timer);timer=null;dirty=false;try{localStorage.removeItem(dk())}catch(e){}}}
+if(d&&(fs||d.by!==CID)&&!dirty&&!timer){dec(d).then(str=>{if(U!==u||dirty||timer)return;const n=JSON.parse(str);if(n&&n.cats){if(window.GD&&!GD.okReplace(str,n))return;S=n;try{localStorage.setItem(ukey(),str)}catch(e){window.GD&&GD.lsFail(e)}try{window.GD&&GD.seen(n)}catch(x){}R();badge()}}).catch(()=>{}).then(()=>{if(U===u){cloudOk=true;if(dirty&&!timer)timer=setTimeout(flush,800)}})}else if(U===u&&(!fs||dirty||timer)){cloudOk=true}
 },e=>{try{window.GD&&GD.fail(e)}catch(x){}toast('✗ '+(e.code||'sync'));lo(false)})}
 /* ---- email + password sign-in (Google sign-in stays) ---- */
 const CU=location.origin+location.pathname,WK='https://secure-ai-api.rakib-me.workers.dev/';
@@ -447,7 +450,7 @@ function authApply(u){if(BAD)return;authSeen=true;
 if(u&&needVf(u)){window.aiReset&&aiReset();window.DV={};unsub&&unsub();unsub=null;clearTimeout(timer);timer=null;dirty=false;pend=0;U=null;vfUser=u;lgm='vf';$('#us').hidden=true;$('#li').hidden=true;lo(true,true);return}
 try{if(u)localStorage.setItem('hishab.last',JSON.stringify({uid:u.uid,n:u.displayName||'',e:u.email||'',p:u.photoURL||''}));else localStorage.removeItem('hishab.last')}catch(e){}window.aiReset&&aiReset();window.DV={};unsub&&unsub();unsub=null;clearTimeout(timer);timer=null;dirty=false;pend=0;U=u;first=true;
 if(!u){$('#us').hidden=true;goGuest();return}
-const c=ld(ukey());if(c){S=c;R();lo(false)}else{S=def();R();lo(true,false);$('#lom').textContent=t('ldg')}
+const c=ld(ukey());cloudOk=!!c;if(c){S=c;R();lo(false)}else{S=def();R();lo(true,false);$('#lom').textContent=t('ldg')}
 try{localStorage.removeItem('hishab.guest')}catch(e){}$('#li').hidden=true;av();listen()}
 auth.onAuthStateChanged(authApply);
 /* open at once from the data saved on this phone; the sign-in check finishes in the background (also helps when the connection is weak) */
