@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   /* >>> PASTE your Web Push public key (VAPID) between the quotes. Firebase Console > Project settings > Cloud Messaging > Web Push certificates <<< */
-  var VAPID = 'PASTE_YOUR_VAPID_PUBLIC_KEY_HERE';
+  var VAPID = 'BBzkKP2NFpQWJASuwm_CF3eSi6rt4WEF5afIhCGRNMUShDO5bskFGC873qwEIlp7LwVscf9Cs0QzPinW7J4kj-8';
   var WK = 'https://secure-ai-api.rakib-me.workers.dev/';
   var MSG_JS = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js';
 
