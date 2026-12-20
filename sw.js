@@ -1,4 +1,4 @@
-const V='budget-v81';
+const V='budget-v82';
 const EX='ext-v1'; // libraries and fonts from other sites: kept across app updates so the app can open with no internet
 const KEEP=[V,EX,'pdf-libs-v1'];
 const EXT=['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
@@ -38,4 +38,22 @@ self.addEventListener('fetch',e=>{
   e.respondWith(caches.match(r).then(m=>m||fetch(r).then(x=>{
     if(x&&(x.ok||x.type==='opaque')){const c=x.clone();caches.open(EX).then(h=>h.put(r,c))}
     return x}).catch(()=>m)));
+});
+
+/* push notifications (sent by the Worker through Firebase Cloud Messaging; data only, shown here) */
+self.addEventListener('push',e=>{
+  let p={};try{p=e.data?e.data.json():{}}catch(x){try{p={data:{body:e.data.text()}}}catch(y){}}
+  const d=p.data||p.notification||p||{};
+  e.waitUntil(self.registration.showNotification(d.title||'Budget',{body:d.body||'',tag:d.tag||'budget',renotify:true,data:{url:d.url||''}}));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const raw=(e.notification.data&&e.notification.data.url)||'';
+  const u=new URL(raw||'./',self.registration.scope).href;
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
+    if(u.startsWith(self.registration.scope)){
+      for(const c of l){if(c.url.startsWith(self.registration.scope)&&'focus' in c){c.postMessage({sup:/support=1/.test(u)});return c.focus()}}
+    }
+    return clients.openWindow(u);
+  }));
 });
