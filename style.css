@@ -498,3 +498,14 @@ html[data-theme="dark"] .brn .ai-f textarea{box-shadow:inset 0 2px 6px rgba(0,0,
 html[data-theme="dark"] .brn .ai-ty .ai-b{background:rgba(255,255,255,.1)}
 html[data-theme="dark"] .brn .ais::before,html[data-theme="dark"] .brn .ais::after{opacity:.32}
 @media(prefers-reduced-motion:reduce){.brn .ais::before,.brn .ais::after{animation:none}}
+
+/* owner mode tag under the Budget logo (shown only for the owner test account) */
+.lgw{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.owt{font:800 9.5px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:3px 0 0 2px;padding:0;position:relative;color:#c8921a;background:linear-gradient(100deg,#9a6410 0%,#d9a02a 30%,#f5c445 42%,#d9a02a 54%,#9a6410 78%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:owsh 2.8s linear infinite;filter:drop-shadow(0 0 4px rgba(246,200,80,.55))}
+.owt[hidden]{display:none}
+.owt::before{content:"";display:inline-block;width:6px;height:6px;margin-right:9px;border-radius:50%;vertical-align:1px;background:#f6c850;box-shadow:0 0 0 0 rgba(246,200,80,.7);-webkit-text-fill-color:initial;animation:owdot 1.8s ease-out infinite}
+.owt.in{animation:owsh 2.8s linear infinite,owin .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes owsh{to{background-position:-240% 0}}
+@keyframes owdot{0%{box-shadow:0 0 0 0 rgba(246,200,80,.7)}70%,100%{box-shadow:0 0 0 5px rgba(246,200,80,0)}}
+@keyframes owin{from{opacity:0;transform:translateY(-4px) scale(.85)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.owt,.owt.in{animation:none;background-position:30% 0}.owt::before{animation:none}}
