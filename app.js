@@ -445,13 +445,16 @@ try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credent
 if(v)info('✉️',L('Check your new email','নতুন ইমেইল দেখুন'),L('We sent a link to '+ne+'. Open it to finish. After that, log in with the new email. Please check the spam folder too.','আমরা '+ne+' ঠিকানায় একটি লিংক পাঠিয়েছি। শেষ করতে সেটি খুলুন। তারপর নতুন ইমেইল দিয়ে লগইন করুন। স্প্যাম ফোল্ডারও দেখুন।'))};
 const m1=$('#acm');if(m1)m1.onclick=async()=>{const v=await fdlg({ic:'✉️',title:L('Create a password','পাসওয়ার্ড বানান'),msg:L('We will send a link to '+esc(u.email)+' so you can choose a password. Complete the security check first.',esc(u.email)+' ঠিকানায় পাসওয়ার্ড বানানোর লিংক পাঠানো হবে। আগে নিরাপত্তা যাচাই সম্পন্ন করুন।'),ts:true,ok:L('Send link','লিংক পাঠান'),check:async v=>{await resetMail(u.email,v.ts);return ''}});if(v)info('✉️',L('Link sent','লিংক পাঠানো হয়েছে'),L('Open the email, choose a password, and you can log in with this email too. Please check the spam folder.','ইমেইলটি খুলে পাসওয়ার্ড বানান, তাহলে এই ইমেইল দিয়েও লগইন করা যাবে। স্প্যাম ফোল্ডারও দেখুন।'))};
 const v1=$('#acv');if(v1)v1.onclick=async()=>{try{await u.sendEmailVerification({url:CU});toast(L('Email sent','ইমেইল পাঠানো হয়েছে'))}catch(e){toast(authErr(e))}}}
+/* owner (test) account: the Cloudflare Worker says whether this login is listed in the admins collection; the real unlimited AI is enforced there, this flag only changes what the screen shows */
+window.OWNER=false;
+async function ownChk(){const u=U;if(!u||u._off||typeof u.getIdToken!=='function'||!navigator.onLine)return;try{const r=await fetch('https://secure-ai-api.rakib-me.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({push:'whoami',token:await u.getIdToken()})}),d=await r.json();if(U!==u)return;window.OWNER=!!(r.ok&&d&&d.admin===true);if(window.OWNER){try{R()}catch(e){}try{window.aiPaint&&aiPaint()}catch(e){}try{toast(S.lang==='bn'?'মালিক মোড চালু: AI-তে কোনো দৈনিক সীমা নেই':'Owner mode on: no daily AI limit')}catch(e){}}}catch(e){}}
 let authSeen=false;
-function authApply(u){if(BAD)return;authSeen=true;
+function authApply(u){if(BAD)return;authSeen=true;window.OWNER=false;
 if(u&&needVf(u)){window.aiReset&&aiReset();window.DV={};unsub&&unsub();unsub=null;clearTimeout(timer);timer=null;dirty=false;pend=0;U=null;vfUser=u;lgm='vf';$('#us').hidden=true;$('#li').hidden=true;lo(true,true);return}
 try{if(u)localStorage.setItem('hishab.last',JSON.stringify({uid:u.uid,n:u.displayName||'',e:u.email||'',p:u.photoURL||''}));else localStorage.removeItem('hishab.last')}catch(e){}window.aiReset&&aiReset();window.DV={};unsub&&unsub();unsub=null;clearTimeout(timer);timer=null;dirty=false;pend=0;U=u;first=true;
 if(!u){$('#us').hidden=true;goGuest();return}
 const c=ld(ukey());cloudOk=!!c;if(c){S=c;R();lo(false)}else{S=def();R();lo(true,false);$('#lom').textContent=t('ldg')}
-try{localStorage.removeItem('hishab.guest')}catch(e){}$('#li').hidden=true;av();listen()}
+try{localStorage.removeItem('hishab.guest')}catch(e){}$('#li').hidden=true;av();listen();setTimeout(ownChk,1500)}
 auth.onAuthStateChanged(authApply);
 /* open at once from the data saved on this phone; the sign-in check finishes in the background (also helps when the connection is weak) */
 let fo=false;
@@ -1293,13 +1296,13 @@ const GW='https://secure-ai-api.rakib-me.workers.dev/',GLIM=2;
 const gdid=()=>{try{let d=localStorage.getItem('ai_did');if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('ai_did',d)}return d}catch(e){return'x'}};
 const gday=()=>new Date(Date.now()+6*36e5).toISOString().slice(0,10);
 const gKey=()=>'ai_gl_'+(U&&U.uid||'x'),gIn=()=>!!(U&&!U._off&&typeof U.getIdToken==='function');
-const gUsed=()=>{try{const o=JSON.parse(localStorage.getItem(gKey())||'{}');return o.d===gday()?o.n|0:0}catch(e){return 0}};
+const gUsed=()=>{if(window.OWNER)return 0;try{const o=JSON.parse(localStorage.getItem(gKey())||'{}');return o.d===gday()?o.n|0:0}catch(e){return 0}};
 const gSet=n=>{try{localStorage.setItem(gKey(),JSON.stringify({d:gday(),n}))}catch(e){}};
 const gTok=async()=>{try{return await U.getIdToken()}catch(e){return''}};
 /* ask the server how many guest questions this ACCOUNT has left today (so every device shows the same number) */
-async function gStatus(){if(has()||!gIn()||!navigator.onLine)return;try{const r=await fetch(GW,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:await gTok(),status:1})}),d=await r.json();if(r.ok&&typeof d.left==='number'){gSet(Math.min(GLIM,Math.max(0,GLIM-d.left)));gbPaint()}}catch(e){}}
+async function gStatus(){if(window.OWNER||has()||!gIn()||!navigator.onLine)return;try{const r=await fetch(GW,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:await gTok(),status:1})}),d=await r.json();if(r.ok&&typeof d.left==='number'){gSet(Math.min(GLIM,Math.max(0,GLIM-d.left)));gbPaint()}}catch(e){}}
 const gLeft=()=>Math.max(0,GLIM-gUsed());
-function gbHtml(){if(!gIn())return `<span>✨ <b>${L('Guest mode','গেস্ট মোড')}</b> · ${L('Log in to get 2 free AI questions a day, or add your own key','দিনে ২টি ফ্রি AI প্রশ্নের জন্য লগইন করুন, অথবা নিজের Key দিন')}</span><button type="button" id="aigk">🔑 ${L('Use my own key','নিজের Key দিন')}</button>`;const n=gLeft();return `<span>✨ <b>${L('Guest mode','গেস্ট মোড')}</b> · ${n?L(n+' of '+GLIM+' free questions left today',GLIM+'টির মধ্যে আজ '+n+'টি ফ্রি প্রশ্ন বাকি'):L('No free questions left today','আজকের ফ্রি প্রশ্ন শেষ')}</span><button type="button" id="aigk">🔑 ${L('Use my own key','নিজের Key দিন')}</button>`}
+function gbHtml(){if(!gIn())return `<span>✨ <b>${L('Guest mode','গেস্ট মোড')}</b> · ${L('Log in to get 2 free AI questions a day, or add your own key','দিনে ২টি ফ্রি AI প্রশ্নের জন্য লগইন করুন, অথবা নিজের Key দিন')}</span><button type="button" id="aigk">🔑 ${L('Use my own key','নিজের Key দিন')}</button>`;const n=gLeft();return window.OWNER?`<span><b>${L('Owner mode','মালিক মোড')}</b> · ${L('free AI, no daily limit','ফ্রি AI, দৈনিক সীমা নেই')}</span><button type="button" id="aigk">🔑 ${L('Use my own key','নিজের Key দিন')}</button>`:`<span>✨ <b>${L('Guest mode','গেস্ট মোড')}</b> · ${n?L(n+' of '+GLIM+' free questions left today',GLIM+'টির মধ্যে আজ '+n+'টি ফ্রি প্রশ্ন বাকি'):L('No free questions left today','আজকের ফ্রি প্রশ্ন শেষ')}</span><button type="button" id="aigk">🔑 ${L('Use my own key','নিজের Key দিন')}</button>`}
 function gbPaint(){const b=Q('#aigb');if(!b)return;b.innerHTML=gbHtml();const k=Q('#aigk');if(k)k.onclick=drawKey}
 function gLimit(){gSet(GLIM);gbPaint();add('a','⏳ '+L('You have used today\'s 2 free guest questions. Please wait until tomorrow (it resets at 12:00 AM Bangladesh time), or add your own free Gemini or Groq key with the 🔑 button above and keep chatting without this limit.','আজকের ২টি ফ্রি গেস্ট প্রশ্ন শেষ হয়েছে। অনুগ্রহ করে আগামীকাল পর্যন্ত অপেক্ষা করুন (বাংলাদেশ সময় রাত ১২টায় নতুন করে শুরু হয়), অথবা উপরের 🔑 বাটনে নিজের ফ্রি Gemini বা Groq Key দিন, তাহলে এই সীমা ছাড়াই চ্যাট করতে পারবেন।'),true)}
 async function guestSend(text,title){if(!chId)nextT=title||'';add('u',text);
@@ -1673,7 +1676,8 @@ var B=[
 var BM={};B.forEach(function(b){BM[b[0]]=b});
 var BL=function(e,x){return S.lang==='bn'?x:e},TN=function(k){return{b:BL('Bronze','ব্রোঞ্জ'),s:BL('Silver','সিলভার'),g:BL('Gold','গোল্ড'),p:BL('Special','বিশেষ')}[k]};
 var nn=function(x){return Number(x).toLocaleString(S.lang==='bn'?'bn-BD':'en-US')},T=function(p){return S.lang==='bn'?p[1]:p[0]};
-function G(){return S.bg||(S.bg={})}
+/* the owner test account shows every badge as earned (only on screen, never saved), so its tick is gold */
+function G(){var g=S.bg||(S.bg={});if(window.OWNER){var o={};B.forEach(function(b){o[b[0]]=g[b[0]]||1700000000000});return o}return g}
 function pts(){var p=0;Object.keys(G()).forEach(function(k){if(BM[k])p+=TP[BM[k][3]]});return p}
 function lvl(p){var i=0;LV.forEach(function(l,k){if(p>=l[0])i=k});var nx=LV[i+1];return{i:i,name:T([LV[i][1],LV[i][2]]),next:nx?nx[0]:null,from:LV[i][0]}}
 window.bdInfo=function(){var g=G();return{n:Object.keys(g).filter(function(k){return BM[k]}).length,t:B.length,nw:(S.bn||[]).length}};
