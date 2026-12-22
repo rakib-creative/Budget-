@@ -509,3 +509,7 @@ html[data-theme="dark"] .brn .ais::before,html[data-theme="dark"] .brn .ais::aft
 @keyframes owdot{0%{box-shadow:0 0 0 0 rgba(246,200,80,.7)}70%,100%{box-shadow:0 0 0 5px rgba(246,200,80,0)}}
 @keyframes owin{from{opacity:0;transform:translateY(-4px) scale(.85)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.owt,.owt.in{animation:none;background-position:30% 0}.owt::before{animation:none}}
+
+/* "Contact the owner" card inside About us */
+.ab-sup{width:100%;border:0;font:inherit;cursor:pointer;margin-top:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 72%,#0b1020),color-mix(in srgb,var(--acc) 38%,#0b1020))}
+.ab-sup .ab-ar{font-size:26px;opacity:.85}
