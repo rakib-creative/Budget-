@@ -68,10 +68,7 @@
     root.classList.toggle('net-lite', q === 'slow');
     try { window.dispatchEvent(new CustomEvent('netchange', { detail: { q: q, prev: prev } })); } catch (e) {}
     if (q === 'offline') {
-      showBar('off', L('Offline: your entries are saved on this device and sync by themselves when the internet is back.',
-        'অফলাইন: আপনার এন্ট্রি এই ডিভাইসে সেভ থাকছে, ইন্টারনেট এলে নিজে নিজে সিঙ্ক হবে।'));
-    } else if (prev === 'offline') {
-      showBar('on', L('Back online. Syncing…', 'আবার অনলাইন। সিঙ্ক হচ্ছে…'), 2800);
+      hideBar();   // no bar: the red ring around the profile already shows offline
     } else if (q === 'slow' && !shownSlow) {
       shownSlow = true;
       showBar('slow', L('Slow network: low-data mode is on (fewer animations, bigger batches). Tap to hide.',
