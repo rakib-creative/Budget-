@@ -66,17 +66,18 @@
     o.innerHTML = '<div class="sheet full"><div class="sh fh"><button type="button" class="xb" data-a="cl" aria-label="Close">✕</button><h2>💬 ' + L('Contact the owner', 'মালিকের সাথে চ্যাট') + '</h2><span></span></div>' +
       '<div class="sp-w">' + pushHint + '<div class="sp-l" id="sp-l"><p class="emp">' + L('Loading…', 'লোড হচ্ছে…') + '</p></div>' +
       '<form class="sp-f" id="sp-f"><textarea id="sp-t" rows="1" maxlength="1000" placeholder="' + esc(L('Write a message…', 'মেসেজ লিখুন…')) + '"></textarea><button type="submit" class="p" id="sp-s" aria-label="Send">➤</button></form>' +
-      '<p class="fnote">' + L('Text only. The owner replies when available. Please do not share passwords or secret codes.', 'শুধু টেক্সট। মালিক সুযোগ পেলে উত্তর দেবেন। পাসওয়ার্ড বা সিক্রেট কোড কখনো পাঠাবেন না।') + '</p></div></div>';
+      '<p class="fnote">' + L('Text only. The owner replies when available. Please do not share passwords or secret codes.', 'শুধু টেক্সট। মালিক সুযোগ পেলে উত্তর দেবেন। পাসওয়ার্ড বা সিক্রেট কোড কখনো পাঠাবেন না।') + ' ' + L('Messages older than 30 days disappear from your chat.', '৩০ দিনের পুরোনো মেসেজ আপনার চ্যাট থেকে মুছে যায়।') + '</p></div></div>';
     var ph = $id('sp-push'); if (ph) ph.onclick = function () { SUP.toggle(true).then(function () { open(); }); };
     var ta = $id('sp-t');
     ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; });
     ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 700) { e.preventDefault(); $id('sp-f').requestSubmit(); } });
     $id('sp-f').onsubmit = function (e) { e.preventDefault(); send(); };
     try { msgUnsub && msgUnsub(); } catch (e) {}
-    msgUnsub = db.collection('support/' + uid + '/msgs').orderBy('at').limitToLast(150).onSnapshot(function (s) {
+    var cut30 = Date.now() - 30 * 864e5; /* the user sees only the last 30 days; the owner keeps the full history */
+    msgUnsub = db.collection('support/' + uid + '/msgs').where('at', '>=', cut30).orderBy('at').limitToLast(150).onSnapshot(function (s) {
       var l = $id('sp-l');
       if (!l) { try { msgUnsub && msgUnsub(); } catch (e) {} msgUnsub = null; return; }
-      var a = []; s.forEach(function (d) { a.push(d.data()); });
+      var a = [], now30 = Date.now() - 30 * 864e5; s.forEach(function (d) { var m = d.data(); if (m && m.at >= now30) a.push(m); });
       l.innerHTML = a.length ? a.map(bubble).join('') : '<p class="emp">' + L('Say hello. Your message goes straight to the app owner.', 'হ্যালো বলুন। আপনার মেসেজ সরাসরি অ্যাপের মালিকের কাছে যাবে।') + '</p>';
       l.scrollTop = l.scrollHeight;
       if (conv && conv.unreadUser > 0) { db.doc('support/' + uid).set({ unreadUser: 0 }, { merge: true }).catch(function (e) { log('support', e); }); }
