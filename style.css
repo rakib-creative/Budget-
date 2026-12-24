@@ -513,3 +513,43 @@ html[data-theme="dark"] .brn .ais::before,html[data-theme="dark"] .brn .ais::aft
 /* "Contact the owner" card inside About us */
 .ab-sup{width:100%;border:0;font:inherit;cursor:pointer;margin-top:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 72%,#0b1020),color-mix(in srgb,var(--acc) 38%,#0b1020))}
 .ab-sup .ab-ar{font-size:26px;opacity:.85}
+
+/* full-screen budget amount sheet (same keypad as the entry form) */
+.sheet.nf{max-width:560px;height:100%;max-height:none;border-radius:0;padding:calc(6px + env(safe-area-inset-top,0px)) 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;overflow:auto;position:relative;touch-action:manipulation}
+.nf-hero{display:flex;align-items:center;gap:14px;margin-top:6px}
+.nf-hero .ic{width:64px;height:64px;border-radius:20px;font-size:32px;flex:none;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.nf-hero small{display:block;color:var(--mut);font-weight:700;font-size:13px;letter-spacing:.8px;text-transform:uppercase}
+.nf-hero b{display:block;font-size:26px;line-height:1.15}
+.nf-info{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px;margin-top:2px}.nf-info b{color:var(--exp);font-size:16px}
+.nf-pg{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.nf-pg[hidden]{display:none}.nf-pg i{display:block;height:100%;border-radius:99px;background:var(--acc);transition:width .25s}.nf-pg i.o{background:var(--exp)}
+.nf-sp{flex:1;min-height:0}
+.nf-lb{color:var(--mut);font-size:14px;font-weight:600;margin-bottom:-4px}
+.nf-cs{font-style:normal;font-size:30px;font-weight:700;color:var(--mut);flex:none}
+.nf-rm{border:0;background:none;color:var(--exp);font:inherit;font-weight:700;font-size:14px;padding:8px;letter-spacing:.4px}
+@media (min-width:1000px){.sheet.nf{max-width:460px;height:auto;max-height:92vh;border-radius:22px;padding:16px 20px 18px}}
+
+/* budget sheet: fill the middle with a centred summary and quick amounts */
+.nf-mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:4px 2px}
+.nf-hero{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;text-align:center}
+.nf-hero .ic{width:84px;height:84px;border-radius:26px;font-size:42px;margin-bottom:6px}
+.nf-hero b{font-size:30px}
+.nf-info{margin:4px 4px 0}
+.nf-ch{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.nf-ch:empty{display:none}
+.nf-ch button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px;font:inherit;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:92px}
+.nf-ch button small{color:var(--mut);font-size:11.5px;font-weight:600}.nf-ch button b{font-size:15px}
+.nf-ch button:active{opacity:.7;transform:scale(.97)}
+.nf-q button{flex-direction:row;min-width:0;padding:8px 16px;color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+
+/* Insights charts: touch / click / hover details */
+.ctip{position:fixed;z-index:99999;pointer-events:none;background:var(--ink);color:var(--bg);padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:2px;max-width:min(260px,calc(100vw - 16px));animation:ctin .14s ease-out}
+.ctip[hidden]{display:none}.ctip b{font-size:14px}.ctip span{opacity:.92;font-weight:600}
+.ctip i{width:10px;height:10px;border-radius:50%;position:absolute;left:-3px;top:-3px;border:2px solid var(--bg)}
+@keyframes ctin{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
+.tp{cursor:pointer;transition:filter .15s,opacity .15s}.tp.on{filter:brightness(1.12) drop-shadow(0 0 5px rgba(0,0,0,.4))}
+svg.cht{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.pt{cursor:pointer}.pt .hr{fill:transparent}.pt.on .hr,.pt:hover .hr{fill:var(--acc);fill-opacity:.08}
+.pt .gd{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3;opacity:0}.pt .gm{opacity:0}
+.pt.on .gd,.pt:hover .gd{opacity:.8}.pt.on .gm,.pt:hover .gm{opacity:1}
+.bc[data-tip]{cursor:pointer;border-radius:10px;transition:background .15s}.bc[data-tip].on,.bc[data-tip]:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.cd[data-tip]{cursor:pointer}.cd[data-tip].on{outline:2px solid var(--acc);outline-offset:-2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){.ctip{animation:none}}
