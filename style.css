@@ -572,3 +572,5 @@ svg.cht{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .thd>summary::-webkit-details-marker{display:none}.thd>summary em{font-style:normal;font-weight:500;color:var(--mut);margin-left:auto}
 .thd>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:-3px 2px 0 4px;transition:transform .2s}
 .thd[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+.sheet.pfp{display:flex;flex-direction:column}.pfp .pf-end{margin-top:auto;padding-top:14px}
+.pf-st{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:6px 0 14px}.pf-st>div{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 6px;min-width:0}.pf-st b{display:block;font-size:19px;color:var(--ink);overflow-wrap:anywhere}.pf-st small{display:block;margin-top:3px;color:var(--mut);font-size:12px}
