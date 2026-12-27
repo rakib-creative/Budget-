@@ -601,3 +601,5 @@ svg.cht{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .bgr.w .bgt i{--c:#ef6c00}.bgr.w .bgp{--c:#d65a00}
 .bgr.o .bgt i{--c:var(--exp)}.bgr.o .bgp{--c:var(--exp);background:color-mix(in srgb,var(--exp) 16%,transparent)}
 @keyframes bgs{to{background-position:-200% 0}}
+.ab-ver{text-align:center;margin:6px 0 4px;color:var(--mut);font-size:12.5px;letter-spacing:.04em}
+.bgm{background:color-mix(in srgb,var(--ink) 28%,transparent)!important;opacity:1!important}
